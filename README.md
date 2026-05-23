@@ -1,4 +1,4 @@
-<!-- # Splunk SIEM Deployment – JuiceBox Home Lab
+# Splunk SIEM Deployment – JuiceBox Home Lab
 
 ## Overview
 
@@ -32,21 +32,16 @@ The Ubuntu Splunk VM originally sat on the internal isolated switch. To download
 
 ```
 
-After saving, apply the config:
-
-```bash
-sudo netplan apply
 ```
 
-> **Hiccup:** eth1 wasn't coming up — forgot to run `sudo netplan apply` after saving the file.
+> **Hiccup:** eth1 would not show up — realized I forgot to run `sudo netplan apply` after saving the file.
 
 Verified connectivity:
 
 ```bash
-ip a
-ip route
-ping 8.8.8.8
+
 ```
+<img width="975" height="825" alt="image" src="https://github.com/user-attachments/assets/6eb83d42-2629-48ff-b557-45920316aeec" />
 
 ---
 
@@ -55,12 +50,9 @@ ping 8.8.8.8
 Splunk was downloaded on the host machine and transferred to the Ubuntu VM via SFTP using WinSCP.
 
 **WinSCP setup:**
-- Protocol: SFTP
-- Host: NAT IP of Ubuntu VM (e.g. `172.25.178.178`)
-- Port: 22
-- Username: `splunk`
+<img width="975" height="645" alt="image" src="https://github.com/user-attachments/assets/c9dfba80-da2b-45ac-8d27-1959d8dd66c1" />
 
-> **Hiccup:** Initial connection failed — SSH wasn't installed on Ubuntu by default.
+> **Hiccup:** Initial connection failed --> Had to go back and see if SSH was running on my Ubuntu machine --> SSH wasn't installed on Ubuntu by default so I had to run the following.
 
 ```bash
 sudo systemctl status ssh
@@ -69,9 +61,15 @@ sudo systemctl enable ssh
 sudo systemctl start ssh
 ```
 
-> **Second hiccup:** Was trying to connect via the internal switch IP (isolated, no host access). Needed to use the NAT IP instead.
+> **Second hiccup:** Still not working! Remembered that my Ubuntu machine now has two IPs, one for the internal switch and one for the NAT. I was trying to connect to the internal network, which is isolated, when I should be connected to the IP created for NAT, which is in my case 172.25.178.178
 
-Verified SSH host key fingerprint matched before accepting the connection.
+<img width="775" height="586" alt="image" src="https://github.com/user-attachments/assets/99728387-26ff-40fc-b4cb-97f3d6872399" />
+
+### I'm in --> Verified SSH host key fingerprint matched before accepting the connection to make sure I'm connecting to the correct "device".
+
+<img width="975" height="123" alt="image" src="https://github.com/user-attachments/assets/064eba08-0cae-417d-b291-956a878cbc91" />
+
+### Match ✅ 
 
 **Install Splunk from the transferred `.deb` package:**
 
