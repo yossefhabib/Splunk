@@ -63,13 +63,27 @@ sudo systemctl start ssh
 
 > **Second hiccup:** Still not working! Remembered that my Ubuntu machine now has two IPs, one for the internal switch and one for the NAT. I was trying to connect to the internal network, which is isolated, when I should be connected to the IP created for NAT, which is in my case 172.25.178.178
 
+</br>
+
 <img width="775" height="586" alt="image" src="https://github.com/user-attachments/assets/99728387-26ff-40fc-b4cb-97f3d6872399" />
+
+</br>
 
 ### I'm in --> Verified SSH host key fingerprint matched before accepting the connection to make sure I'm connecting to the correct "device".
 
+</br>
+
 <img width="975" height="123" alt="image" src="https://github.com/user-attachments/assets/064eba08-0cae-417d-b291-956a878cbc91" />
 
-### Match ✅ 
+</br>
+
+### Match ✅ --> Now I can send over my Splunk file to my Ubuntu machine. 
+
+</br>
+
+<img width="975" height="634" alt="image" src="https://github.com/user-attachments/assets/e1472ad9-e6d7-4eb7-94b1-6be54ef196a8" />
+
+
 
 **Install Splunk from the transferred `.deb` package:**
 
@@ -84,12 +98,25 @@ Enable Splunk to start on boot and verify status:
 sudo /opt/splunk/bin/splunk enable boot-start
 sudo /opt/splunk/bin/splunk status
 ```
+</br> 
 
-Access the Splunk web UI from the host machine:
+<img width="975" height="199" alt="image" src="https://github.com/user-attachments/assets/fe09eb77-2fc1-490d-b96d-21c312f42259" />
+
+</br>
+
+Verified that Splunk is now running ✅
+
+Now to access the Splunk web UI from the host machine through:
 
 ```
 http://<Ubuntu-NAT-IP>:8000
 ```
+</br> 
+
+<img width="975" height="518" alt="image" src="https://github.com/user-attachments/assets/d892a0e6-df8f-49c2-9b70-83f23106fa68" />
+
+</br> 
+
 
 ---
 
@@ -155,6 +182,12 @@ From the Splunk web UI (accessed via the internal switch on the target VM):
 1. Created the `endpoint` index under **Settings → Indexes**
 2. Enabled the receiving port under **Settings → Forwarding and Receiving → Receive Data → port 9997**
 
+</br> 
+
+<img width="975" height="647" alt="image" src="https://github.com/user-attachments/assets/0894f1ce-1f7c-4288-b65e-ac15dbd7704f" />
+
+</br> 
+
 ---
 
 ## Step 6: Troubleshooting – Forwarder Not Sending Logs
@@ -166,25 +199,37 @@ Splunk was showing zero results when searching `index=endpoint`.
 2. Confirmed all VMs could communicate ✅
 3. Checked Ubuntu Splunk server — forwarder was visible ✅
 4. Tried indexing `_internal` — worked ✅
-5. Used PowerShell to inspect which config the forwarder was actually loading:
+5. Getting extremely frustrated ✅
+6. Used PowerShell to see what inputs.conf my forwarder was using, and it was using the default one, not the one I had created in the local folder... whyyyy!
 
-```powershell
-& "C:\Program Files\SplunkUniversalForwarder\bin\splunk.exe" btool inputs list --debug
-```
+</br> 
 
-**Root cause:** The file was named `Inputs.conf` with a capital `I`. Splunk configuration files are case-sensitive — it was loading the default `inputs.conf` and ignoring the custom one entirely.
+<img width="975" height="438" alt="image" src="https://github.com/user-attachments/assets/b033c229-c629-4702-8eb3-890ad2aecf32" />
 
-**Fix:** Renamed `Inputs.conf` → `inputs.conf`, restarted the forwarder service.
+</br>
 
----
+**Root cause:** Found out that my file was named `Inputs.conf` with a capital `I`. Splunk configuration files are case-sensitive!!! It was loading the default `inputs.conf` and ignoring the custom one entirely.
+
+**Fix:** Renamed `Inputs.conf` → `inputs.conf`, restarted the forwarder service. A whole hour and some change over an uppercase letter! 
+
+<img width="975" height="644" alt="image" src="https://github.com/user-attachments/assets/70cad81e-bee8-4976-9432-d3646f47e669" />
+
+
+</br> 
+</br> 
 
 ## Step 7: Install Splunk Forwarder & Sysmon on AD Server
 
-Repeated Steps 3 and 4 on the Windows Server 2022 AD VM:
+Repeat Steps 3 and 4 on the Windows Server 2022 AD VM:
 - Installed Splunk Universal Forwarder with the same `inputs.conf` and `outputs.conf`
 - Installed Sysmon with the Olaf config
 
 **Final verification** — both hosts reporting into the `endpoint` index:
+
+
+<img width="975" height="630" alt="image" src="https://github.com/user-attachments/assets/7f615bda-1e6e-45e0-91fe-e21ccad9a442" />
+
+
 
 ```spl
 index=endpoint | stats count by host
